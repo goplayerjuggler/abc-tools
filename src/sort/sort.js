@@ -73,7 +73,10 @@ function getAbc_default(tune) {
 function ensureContour(tune, contourOptions) {
 	if (tune.contour) return;
 	const {
-		swingTransform = sortConstants.DEFAULT_CONTOUR_OPTIONS.swingTransform,
+		swingTransformRhythms = sortConstants.DEFAULT_CONTOUR_OPTIONS
+			.swingTransformRhythms,
+		swingTransform3_4_rhythms = sortConstants.DEFAULT_CONTOUR_OPTIONS
+			.swingTransform3_4_rhythms,
 		incipitPart = "A",
 		...getContourOpts
 	} = contourOptions;
@@ -84,7 +87,9 @@ function ensureContour(tune, contourOptions) {
 	try {
 		const shortAbc = tune._sortAbc;
 		if (!shortAbc) return;
-		getContourOpts.withSwingTransform = swingTransform.includes(tune.rhythm);
+		getContourOpts.withSwingTransform =
+			swingTransformRhythms.includes(tune.rhythm) ||
+			(tune.meter === "3/4" && swingTransform3_4_rhythms.includes(tune.rhythm));
 		if (Object.hasOwn(tune, "contourShift"))
 			getContourOpts.contourShift = tune.contourShift;
 		tune.contour = getContour(shortAbc, getContourOpts);
@@ -269,7 +274,7 @@ function resolveLevels(options) {
  * @param {Object}   [options.contourOptions]
  *   Options forwarded to getContour(). Applied to all contour levels in
  *   predefined sorts; for custom sortLevels, set contourOptions per level.
- *   Shape: { withSvg?, distinguishPlayedNotes?, swingTransform?, incipitPart?, ...getContourPassthrough }
+ *   Shape: { withSvg?, distinguishPlayedNotes?, swingTransformRhythms?, incipitPart?, ...getContourPassthrough }
  */
 function sort(tunes, options = {}) {
 	const { getAbc = getAbc_default } = options;

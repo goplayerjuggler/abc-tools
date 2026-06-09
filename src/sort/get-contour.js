@@ -85,7 +85,7 @@ function getContour(
 	}
 
 	if (withSwingTransform) {
-		swingTransform(notes, unitLength, meter);
+		swingTransform(notes, unitLength);
 	}
 
 	notes.forEach((note) => {
@@ -194,14 +194,7 @@ function divideDuration(duration, unitLength) {
 	return { nbUnitLengths, remainingDuration };
 }
 
-function swingTransform(notes, unitLength, meter) {
-	// if (meter[0] % 2 !== 0) {
-	//check meter is an even multiple of the unit length
-	{
-		const nbUnitLengths = new Fraction(meter[0], meter[1]).divide(unitLength);
-		if (nbUnitLengths.den !== 1 || nbUnitLengths.num % 2 !== 0)
-			throw new Error("invalid meter for swing transform");
-	}
+function swingTransform(notes, unitLength) {
 	// modify notes to ensure all are of duration <= 2*unitLength
 	{
 		const twoUnits = unitLength.multiply(2);

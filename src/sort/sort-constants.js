@@ -24,7 +24,8 @@ const DEFAULT_RHYTHM_GROUPS = [
 	["jig", "slide", "single jig", "double jig"],
 	["reel", "single reel", "reel (single)", "double reel"],
 	["highland", "strathspey"],
-	["hornpipe", "barndance", "fling"]
+	["hornpipe", "barndance", "fling"],
+	["slip jig", "hop jig"]
 ];
 const DEFAULT_NAME_PREFIXES = [
 	"The ",
@@ -35,7 +36,8 @@ const DEFAULT_NAME_PREFIXES = [
 
 const DEFAULT_CONTOUR_OPTIONS = {
 	withSvg: true,
-	swingTransform: ["hornpipe", "barndance", "fling", "mazurka"],
+	swingTransformRhythms: ["hornpipe", "barndance", "fling", "mazurka"],
+	swingTransform3_4_rhythms: ["hop jig"],
 	incipitPart: "A",
 	distinguishPlayedNotes: false
 };

@@ -1,6 +1,6 @@
 {
   "name": "@goplayerjuggler/abc-tools",
-  "version": "1.1.9",
+  "version": "1.1.10",
   "description": "contour-sort and other sorting algorithms implementation for ABC tunes; and other tools for parsing and manipulating ABC tunes",
   "main": "src/index.js",
   "scripts": {
@@ -18,7 +18,6 @@
   "keywords": [
     "abc-notation",
     "folk-music",
-    "graphical-score",
     "irish",
     "melody",
     "modal",
