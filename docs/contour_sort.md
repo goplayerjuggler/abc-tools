@@ -32,13 +32,6 @@ Contours are related to [Jianpu / 简谱](https://en.wikipedia.org/wiki/Jianpu) 
 
 I wasn’t able to find any formal description of how collections of tunes written with Jianpu are sorted; examples I found do not seem to handle fractional note durations, but did use lexicographical sort, so are similar to contour sorting. 
 
-## Extensions (not yet implemented)
-
-Typically the algorithm will apply to sort tunes based on their incipit (opening phrase), but for tunes with multiple parts/sections, it could also be applied to the incipits of the other sections.
-
-Sometimes the same tune can be played differently; so a single tune can be represented by N different incipits. In that case this sort algorithm could be used to place the same tune N times in a list.
-
-Alternatively, different algorithms or some sort of neural network that identifies similar contours should produce interesting results by grouping tunes into clusters depending on how similar/ different their contours are.
 
 
 ## Held notes and repeated notes
@@ -64,6 +57,9 @@ It makes sense to compare two reels using this system; less so to compare a reel
 The implementation here lets you do a multi-level sort. The first level can either sort by the tunes’ time signatures, or by their rhythmic types (jigs, reels, polkas,… ), putting like with like; and then applying the contour sort afterwards, to the first-level groups.
 in [my online tunebook](https://goplayerjuggler.github.io/tuneTable/?l=default) you can cycle through different types of multi-level sorting by clicking on the header of the first column.
 
+#### “Swing transformation”
+Hornpipes and other tunes with a “swung” rhythm are sometimes written “straight”. To handle this, before generating a contour a pre-processing step is applied so the swung rhythms are preserved in the contour. This is done for the following tune type: hornpipe, barndance, fling and mazurka. It’s also done for hop jigs when they’re written in 3/4.
+
 #### Chords
 Sometimes tunes may be written with chords (i.e. more than one note head on a single stem). When this happens, the algorithm only takes the topmost note (the note of the highest pitch) and ignores the others.
 
@@ -75,14 +71,14 @@ Sometimes tunes may be written with chords (i.e. more than one note head on a si
 
 **Melodic clustering:** Tunes with similar openings are sorted together
 
-## Extensions
+## Possible extensions (not yet implemented)
 
-**Multiple incipits (aliases)**: A tune with N different ways of playing its opening can appear N times in a sorted list, once for each different incipit. This accounts for regional variations and different performance practices.
+1. Multiple contours for a single tune: A tune with N different ways of playing its opening could appear N times in a sorted list, once for each different incipit. This accounts for regional variations and different performance practices.
 
-**Multi-part tunes**: For tunes with multiple sections (A part, B part, etc.), each section’s incipit can be encoded separately. This allows for:
-- Sorting by primary part (usually A part)
-- Secondary sorting by subsequent parts
-- Finding tunes with similar B parts but different A parts
+2. Typically the algorithm will apply to sort tunes based on their incipit (opening phrase), but for tunes with multiple parts/sections, it could also be applied to the incipits of the other sections.
+
+3. Alternatively, different algorithms or some sort of neural network that identifies similar contours should produce interesting results by grouping tunes into clusters depending on how similar/ different their contours are.
+
 
 
 # Detailed description of the algorithm
@@ -217,12 +213,12 @@ Full specs are available [here](https://abcnotation.com/wiki/abc:standard:v2.1).
 
 ## Determining the primary octave
 
-The home note depends on the tonal base, aka the tonic, of the tune's key signature, not the mode. And the primary octave depends on the tune – we use a simple calculation to add/subtract octaves in order to maximise the number of notes of the tune that are in the primary octave.
+The home note depends on the tonal base, aka the tonic, of the tune’s key signature, not the mode. And the primary octave depends on the tune – we use a simple calculation to add/subtract octaves in order to maximise the number of notes of the tune that are in the primary octave.
 In some cases the simple calculation does not give a home octave that “feels right” from a musical perspective; in that case the home octave can be adjusted by adding a custom metadata property, `contourShift`, to the tune.
 
 ## Encoding scheme
 
-The encoding uses Unicode characters to represent each note's MDI. The implementation uses a base character (configurable in the code) and encodes:
+The encoding uses Unicode characters to represent each note’s MDI. The implementation uses a base character (configurable in the code) and encodes:
 
 **For each note position:**
 - Position = (octave + 2) × 7 + scale_degree
