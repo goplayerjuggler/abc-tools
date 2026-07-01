@@ -10,7 +10,7 @@ const { decodeABCText, stripComment } = require("./decode-abc-text");
 // - Meter/time signature (M:)
 // - Unit note length (L:)
 // - Line metadata (comments, continuations)
-//
+// -...
 // ============================================================================
 
 /**
