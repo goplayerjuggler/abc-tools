@@ -184,6 +184,7 @@ function parseChord(chordStr, unitLength) {
 	const notes = [];
 	for (const noteStr of noteMatches) {
 		const note = getPitch(noteStr, unitLength);
+		note.token = noteStr;
 		if (note) {
 			notes.push(note);
 		}

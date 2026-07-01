@@ -15,7 +15,7 @@ const { decodeABCText, stripComment } = require("./decode-abc-text");
  * @param {boolean} [options.decode=true] - Decode ABC text escapes; pass false for raw speed
  * @returns {object}
  */
-function getMetadata(abc, { decode = true } = {}) {
+function getHeaders(abc, { decode = true } = {}) {
 	const lines = abc.split("\n"),
 		metadata = {},
 		comments = [],
@@ -77,4 +77,29 @@ function getMetadata(abc, { decode = true } = {}) {
 	return metadata;
 }
 
-module.exports = { getMetadata };
+/**
+ * Returns the ABC string with the specified header fields removed.
+ * Also strips +: continuation lines that follow a removed field.
+ * @param {string} abc
+ * @param {string[]} fields - field letters to remove, e.g. ["N", "H"]
+ * @returns {string}
+ */
+function stripHeaders(abc, fields) {
+	const prefixes = fields.map((f) => `${f}:`);
+	let strippingContinuations = false;
+	return abc
+		.split("\n")
+		.filter((line) => {
+			const t = line.trim();
+			if (prefixes.some((p) => t.startsWith(p))) {
+				strippingContinuations = true;
+				return false;
+			}
+			if (t.startsWith("+:")) return !strippingContinuations;
+			strippingContinuations = false;
+			return true;
+		})
+		.join("\n");
+}
+
+module.exports = { getHeaders, stripHeaders };
