@@ -62,7 +62,9 @@ function getHeaders(abc, { decode = true } = {}) {
 		} else if (trimmed.startsWith("N:")) {
 			comments.push(val);
 		} else if (trimmed.startsWith("H:")) {
-			currentHeader = "H";
+			if (currentHeader === "H") hComments.push("\n");
+			else currentHeader = "H";
+
 			hComments.push(val);
 		} else if (trimmed.startsWith("+:") && currentHeader === "H") {
 			hComments.push(val);
