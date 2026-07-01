@@ -12,14 +12,15 @@ const javascriptify = require("./javascriptify.js");
 const getContour = require("./sort/get-contour.js");
 const math = require("./math.js");
 const { getBarInfo } = require("./parse/getBarInfo.js");
-const { getHeaders } = require("./parse/getHeaders.js");
+const getHeaders = require("./parse/getHeaders.js");
 
 module.exports = {
 	// Get info
 	...parser,
 	...miscParser,
 	getBarInfo,
-	getHeaders,
+	...getHeaders,
+	getMetadata: getHeaders.getHeaders,
 	...incipit,
 
 	// change things
