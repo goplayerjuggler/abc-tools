@@ -111,7 +111,7 @@ function getUnitLength(abc) {
  * @param {string} abc - ABC notation string
  * @returns {object} - { musicText, lineMetadata, newlinePositions, headerLines, headerEndIndex }
  */
-function getMusicLines(abc) {
+function getMusicLines(abc, onlyFirstLine = false) {
 	const lines = abc.split("\n");
 	const musicLines = [];
 	const lineMetadata = [];
@@ -152,7 +152,6 @@ function getMusicLines(abc) {
 
 		// Check for line continuation
 		const hasContinuation = trimmed.match(/\\\s*(%|$)/) !== null;
-
 		// Remove inline comments
 		trimmed = trimmed.replace(/\s*%.*$/, "").trim();
 
@@ -175,6 +174,8 @@ function getMusicLines(abc) {
 			}
 
 			currentPos += trimmed.length + 1; // +1 for the space we'll add when joining
+
+			if (onlyFirstLine && !hasContinuation) break;
 		}
 	}
 

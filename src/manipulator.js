@@ -170,7 +170,10 @@ function getFirstBars(
 	const estimatedMaxBars = Math.ceil(numBarsFraction.toNumber()) * 2 + 2;
 
 	// Parse ABC
-	const parsed = parseAbc(abc, { maxBars: estimatedMaxBars });
+	const parsed = parseAbc(abc, {
+		maxBars: estimatedMaxBars,
+		onlyFirstLine: true
+	});
 	const { bars, headerLines, barLines, musicText } = parsed;
 	let { meter } = parsed;
 	if (!meter) meter = [10000, 1]; //hack(?) to handle incipits in meterless music

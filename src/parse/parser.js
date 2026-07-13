@@ -339,7 +339,7 @@ function parseAbc(abc, options = {}) {
 		headerLines,
 		headerEndIndex,
 		newlinePositions
-	} = getMusicLines(abc);
+	} = getMusicLines(abc, options.onlyFirstLine);
 
 	// Create a Set of newline positions for O(1) lookup
 	const newlineSet = new Set(newlinePositions);
