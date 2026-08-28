@@ -146,7 +146,7 @@ function annotateTunes(tunes, levels) {
 					const meter = resolveMeter(t);
 					const ul = needsUnitLength ? resolveUnitLength(t) : null;
 					t._sortMeterGroup = getMeterGroup(meter, ul, specs);
-					console.log(`${t.name}|${t.meter}|${t._sortMeterGroup}`);
+					//console.log(`${t.name}|${t.meter}|${t._sortMeterGroup}`);
 				});
 				break;
 			}
