@@ -22,7 +22,14 @@ const DEFAULT_METER_SORT_SPECS = [
 
 const DEFAULT_RHYTHM_GROUPS = [
 	["jig", "slide", "single jig", "double jig"],
-	["reel", "single reel", "reel (single)", "double reel", "three-two"],
+	[
+		"reel",
+		"single reel",
+		"reel (single)",
+		"double reel",
+		"three-two",
+		"slow reel"
+	],
 	["highland", "strathspey"],
 	["hornpipe", "barndance", "fling"],
 	["slip jig", "hop jig"]
@@ -36,7 +43,13 @@ const DEFAULT_NAME_PREFIXES = [
 
 const DEFAULT_CONTOUR_OPTIONS = {
 	withSvg: true,
-	swingTransformRhythms: ["hornpipe", "barndance", "fling", "mazurka"],
+	swingTransformRhythms: [
+		"barndance",
+		"fling",
+		"highland",
+		"hornpipe",
+		"mazurka"
+	],
 	swingTransform3_4_rhythms: ["hop jig"],
 	incipitPart: "A",
 	distinguishPlayedNotes: false
