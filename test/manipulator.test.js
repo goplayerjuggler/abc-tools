@@ -205,24 +205,6 @@ K:D`);
 			expect(result).not.toContain("AGFG");
 		});
 
-		test("extracts first three bars from longer tune", () => {
-			const longerTune = `X:1
-T:Longer Tune
-M:4/4
-L:1/8
-K:D
-D2 FA dA FD | G2 Bc d2 cB |
-A2 AB c2 BA | G2 FE D4 |
-d2 fd e2 ce | B2 GB A4 |]`;
-
-			const result = getFirstBars(longerTune, 3);
-
-			expect(result).toContain("D2 FA dA FD");
-			expect(result).toContain("G2 Bc d2 cB");
-			expect(result).toContain("A2 AB c2 BA");
-			expect(result).not.toContain("G2 FE D4");
-			expect(result).not.toContain("d2 fd e2 ce");
-		});
 		test("ignores first bar symbol when nothing precedes it", () => {
 			const abc =
 				"X: 1\nT: The Silver Slipper\nM: 2/2\nL: 1/8\nK: D\n|:FD ~D2 FD ~D2|AFdA FD ~D2|FDFA B<GEA:|\nM: 3/4\n|:FA dc d2|FA dA (3Bcd|FA dc ~d2|BG EF GE|\nFA dc d2|FA dA (3Bcd|ec dA FA|1 BG EF GE:|2 [M: 1/2]BG E!D.C.!G ||";

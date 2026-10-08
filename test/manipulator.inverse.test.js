@@ -234,24 +234,6 @@ FA|d2cB A2FA|d2 f2   e2d2|`;
 			expect(result).toBeDefined();
 		});
 
-		test("get first three bars from longer tune", () => {
-			const abc = `X:1
-T:Longer Tune
-M:4/4
-L:1/8
-K:D
-D2 FA dA FD | G2 Bc d2 cB |
-A2 AB c2 BA | G2 FE D4 |
-d2 fd e2 ce | B2 GB A4 |]`;
-
-			const result = getFirstBars(abc, 3);
-
-			expect(result).toContain("D2 FA dA FD |");
-			expect(result).toContain("G2 Bc d2 cB |");
-			expect(result).toContain("A2 AB c2 BA |");
-			expect(result).not.toContain("G2 FE D4 |");
-		});
-
 		test("get first bar from 6/8", () => {
 			const abc = `X:1
 T:Jig

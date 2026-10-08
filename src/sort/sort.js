@@ -4,21 +4,21 @@ const { getIncipitForContourGeneration } = require("../incipit.js");
 const { getMeter, getUnitLength } = require("../parse/parser.js");
 const { sortConstants } = require("./sort-constants.js");
 
-/// Returns the tune's meter as [n, d], or null. Uses cached _sortAbc.
+/// Reads a tune's own `meter` field: an [n, d] array or an "n/d" string. Else null.
+function parseMeterField(meter) {
+	if (Array.isArray(meter)) return meter.length ? meter : null;
+	const m = typeof meter === "string" && meter.match(/^\s*(\d+)\/(\d+)\s*$/);
+	return m ? [Number(m[1]), Number(m[2])] : null;
+}
+
+/// Returns the tune's meter as [n, d], or null: from its `meter` field if usable,
+/// otherwise from the cached _sortAbc.
 function resolveMeter(tune) {
-	if (!tune._sortMeter) {
-		if (tune.meter !== undefined)
-			tune._sortMeter =
-				tune.meter instanceof String
-					? tune.meter?.split("/")
-					: Array.isArray(tune.meter) && tune.meter?.length
-						? tune.meter
-						: null;
-		const abc = tune._sortAbc;
-		if (!abc) tune._sortMeter = null;
-		const m = getMeter(abc);
-		tune._sortMeter = m?.length ? m : null;
-	}
+	if (tune._sortMeter === undefined)
+		tune._sortMeter =
+			parseMeterField(tune.meter) ??
+			(tune._sortAbc ? getMeter(tune._sortAbc) : null) ??
+			null;
 	return tune._sortMeter;
 }
 
@@ -146,7 +146,6 @@ function annotateTunes(tunes, levels) {
 					const meter = resolveMeter(t);
 					const ul = needsUnitLength ? resolveUnitLength(t) : null;
 					t._sortMeterGroup = getMeterGroup(meter, ul, specs);
-					//console.log(`${t.name}|${t.meter}|${t._sortMeterGroup}`);
 				});
 				break;
 			}
@@ -173,6 +172,9 @@ function annotateTunes(tunes, levels) {
 				tunes.forEach((t) => ensureContour(t, opts));
 				break;
 			}
+
+			case "property": // read straight from the tune; nothing to prepare
+				break;
 
 			default:
 				throw new Error(`Unknown sort level type: "${level.type}"`);
@@ -210,6 +212,21 @@ function makeLevelComparator(level, options) {
 				const [na, nb] = [a._sortName ?? "", b._sortName ?? ""];
 				return dir * collator.compare(na, nb);
 			};
+		case "property": {
+			const { property } = level;
+			if (!property)
+				throw new Error(
+					'Sort level of type "property" needs a `property` name'
+				);
+			const isMissing = (v) => v === undefined || v === null || v === "";
+			return (a, b) => {
+				const [va, vb] = [a[property], b[property]];
+				// missing values go last, whichever the direction
+				if (isMissing(va) || isMissing(vb))
+					return isMissing(va) === isMissing(vb) ? 0 : isMissing(va) ? 1 : -1;
+				return va === vb ? 0 : dir * (va < vb ? -1 : 1);
+			};
+		}
 		case "contour":
 			return (a, b) =>
 				dir *
@@ -265,12 +282,24 @@ function resolveLevels(options) {
  *   object. Called at most once per tune; result is cached during the sort.
  *   Defaults to incipit-based extraction.
  * @param {string}   [options.predefinedSort="rhythmContourName"]
- *   Name of a predefined sort. One of "rhythmContourName", "meterContourName",
- *   "nameContour". Mutually exclusive with `sortLevels`.
+ *   Name of a predefined sort. Mutually exclusive with `sortLevels`. Each is a
+ *   list of levels, most significant first; "Desc" reverses the level just
+ *   before it:
+ *   - "rhythmContourName": rhythm group, contour, name
+ *   - "rhythmContourDescName": rhythm group, contour (descending), name
+ *   - "meterContourName": meter group, contour, name
+ *   - "meterContourDescName": meter group, contour (descending), name
+ *   - "nameContour": name, contour
+ *   - "nameDescContour": name (descending), contour
+ *   Name levels ignore leading articles etc. (see DEFAULT_NAME_PREFIXES).
  * @param {Object[]} [options.sortLevels]
  *   Explicit sort-level descriptors. Mutually exclusive with `predefinedSort`.
  *   Each entry has the shape { type, order?, ...levelOptions } where type is
- *   one of "rhythm" | "meter" | "origin" | "name" | "contour".
+ *   one of "rhythm" | "meter" | "origin" | "name" | "contour" | "property".
+ *   A "property" level sorts on the tune's own field named by `property`, e.g.
+ *   { type: "property", property: "fileDate", order: "desc" }; values are
+ *   compared with < and >, and tunes without a value come last in either
+ *   direction.
  * @param {Object}   [options.contourOptions]
  *   Options forwarded to getContour(). Applied to all contour levels in
  *   predefined sorts; for custom sortLevels, set contourOptions per level.
@@ -283,7 +312,9 @@ function sort(tunes, options = {}) {
 		makeLevelComparator(level, options)
 	);
 
-	tunes.forEach((t) => (t._sortAbc = getAbc(t)));
+	// Only contour and meter levels need ABC; skip parsing every tune otherwise.
+	if (levels.some(({ type }) => type === "contour" || type === "meter"))
+		tunes.forEach((t) => (t._sortAbc = getAbc(t)));
 	annotateTunes(tunes, levels);
 
 	tunes.sort((a, b) => {
