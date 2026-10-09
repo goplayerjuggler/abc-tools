@@ -42,8 +42,9 @@ const // captures not only |1 |2, but also :|1 :||1 :|2 :||2
 		accidental: String.raw`(_|\^|=|\^\^|__|==|=_|=\^)?`,
 
 		// Note pitch: A-G (lower octave), a-g (middle octave), z/x (rest), y (dummy)
-		// Or chord in brackets: [CEG], [DF#A]
-		pitch: String.raw`(?:[A-Ga-gzxy]|\[[A-Ga-g]+\])`,
+		// Or chord in brackets: [CEG], [^D_F'A], [C2E2], [C,E]-
+		// (each note in the chord may have accidentals, octave modifiers, a length, and a tie)
+		pitch: String.raw`(?:[A-Ga-gzxy]|\[(?:[_^=]*[A-Ga-g][',]*[0-9]*\/?[0-9]*-?)+\])`,
 
 		// Octave modifiers: ' (up), , (down)
 		octave: String.raw`[',]*`,
@@ -78,13 +79,15 @@ const // captures not only |1 |2, but also :|1 :||1 :|2 :||2
 		 * my limited knowledge of what's out there. AFAIK all but the last 4 are quite commonly seen.
 		 * `|`, `:|`, `|:`, `|]`, `||`, `:||:`, `:|:`, `::`, `[|`, `[|]`, `.|`
 		 *
-		 * Special handling: Uses negative lookahead to prevent capturing `[` when followed by:
+		 * Special handling: a `[` is only captured when followed by `|` (as in `[|` or `|[|`), so it is
+		 * not captured when it starts something else:
 		 * - An inline field (e.g., `|[M:3/4]` matches only `|`, not `|[`)
 		 * - A variant ending (e.g., `|[1` matches only `|`, not `|[`)
+		 * - A chord (e.g., `|[EB]` matches only `|`, not `|[`)
 		 *
-		 * Strategy: Match `[` only when NOT followed by inline field or digit; match `|` and `]` freely
+		 * Strategy: Match `[` only when followed by `|`; match `|` and `]` freely
 		 */
-		barLine: String.raw`:*\.*(?:[|\]]|\[(?![KLMP]:|[0-9]))*(?:\||::+)(?:[|\]:]|\[(?![KLMP]:|[0-9]))* *`
+		barLine: String.raw`:*\.*(?:[|\]]|\[(?=\|))*(?:\||::+)(?:[|\]:]|\[(?=\|))* *`
 	};
 
 /**

@@ -3,12 +3,26 @@ const {
 	hasAnacrucis,
 	toggleMeter_4_4_to_4_2,
 	toggleMeter_6_8_to_12_8,
+	doubleBarLength,
 	getIncipit,
 	normaliseKey,
 	getIncipitForContourGeneration,
 	toggleMeterDoubling
 } = require("../src/index.js");
 const { convertStandardTune } = require("../src/manipulator.js");
+const simpleTuneWithBracketChordsNoAnachrusis = `X:1
+T:tune
+M:2/4
+L:1/4
+K:D
+[EB][EB] | [DA]2 |]`;
+
+const simpleTuneWithBracketChordsNoAnachrusis2 = `X:1
+T:tune
+M:2/4
+L:1/4
+K:D
+D [EB] | [DA]2 |]`;
 
 const tarbuka = `X: 8
 T: Tommy’s Tarbukas
@@ -111,6 +125,7 @@ P:A4.B3
 K: Gmaj
 G3A[P:A] |:!segno! B2[BE][BE] EBGB dedB cdcB | AGFG {AB}A2GB [1,3 dedc BAGA:| [2,4 .d2F2 [2G3A :| [4 G3B |
 | [M:1/4] dcBc  [P:B] |: [M:5/4] d2.g2 .D2.g2 .D2.g2 D2[DB][DB] [Dc][DB][DA][DB] |1,2 c2.a2 [D2A2]a2 .a2.a2 D2[DB][Dc] [Dd][Dc][DB][Dc] :|3 [M: 4/4] c2a2 {ga}[g2A2][f2A2] .g2.g2 G3!D.S.!A|]`;
+
 	describe("single bar extraction", () => {
 		test("extracts first bar from tune with anacrusis (excluding pickup)", () => {
 			const result = getFirstBars(tuneWithAnacrusis, 1, false);
@@ -210,6 +225,23 @@ K:D`);
 				"X: 1\nT: The Silver Slipper\nM: 2/2\nL: 1/8\nK: D\n|:FD ~D2 FD ~D2|AFdA FD ~D2|FDFA B<GEA:|\nM: 3/4\n|:FA dc d2|FA dA (3Bcd|FA dc ~d2|BG EF GE|\nFA dc d2|FA dA (3Bcd|ec dA FA|1 BG EF GE:|2 [M: 1/2]BG E!D.C.!G ||";
 			const result = getFirstBars(abc, 2, true, true, { all: true });
 			expect(result).toContain("|AFdA FD ~D2");
+		});
+
+		test("bar extraction works with bracket chords like [DA]", () => {
+			const result = getFirstBars(
+				simpleTuneWithBracketChordsNoAnachrusis,
+				1,
+				false
+			);
+			expect(result).toContain("[EB][EB] |");
+			expect(result).not.toContain("[EB][EB] | [DA]2");
+			const result2 = getFirstBars(
+				simpleTuneWithBracketChordsNoAnachrusis2,
+				1,
+				false
+			);
+			expect(result2).toContain("\nD [EB] |");
+			expect(result2).not.toContain("| [DA]2");
 		});
 	});
 
@@ -1119,4 +1151,8 @@ describe("convertStandardTune", () => {
 		expect(r.indexOf("|1") < 0).toBe(true);
 	});
 });
-module.exports = { tarbuka };
+module.exports = {
+	tarbuka,
+	simpleTuneWithBracketChordsNoAnachrusis,
+	simpleTuneWithBracketChordsNoAnachrusis2
+};

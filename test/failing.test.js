@@ -4,7 +4,6 @@ const {
 	toggleMeter_6_8_to_12_8
 } = require("../src/index.js");
 
-const { getFirstBars } = require("../src/index.js");
 // ============================================================================
 // FAILING TESTS
 // These tests document known issues that are not currently being addressed
@@ -81,26 +80,6 @@ G2 FE D4 :| % B part bar 2`;
 			// KNOWN ISSUE: Repeat signs combined with inline comments
 			// create additional complexity in bar line tracking
 			expect(restored).toBe(repeated_with_comments);
-		});
-	});
-
-	test.skip("extracts first three bars from longer tune - failing - only extracts first two bars", () => {
-		const longerTune = `X:1
-T:Longer Tune
-M:4/4
-L:1/8
-K:D
-D2 FA dA FD | G2 Bc d2 cB |
-A2 AB c2 BA | G2 FE D4 |
-d2 fd e2 ce | B2 GB A4 |]`;
-		describe("multiple bar extraction", () => {
-			const result = getFirstBars(longerTune, 3);
-
-			expect(result).toContain("D2 FA dA FD");
-			expect(result).toContain("G2 Bc d2 cB");
-			expect(result).toContain("A2 AB c2 BA");
-			expect(result).not.toContain("G2 FE D4");
-			expect(result).not.toContain("d2 fd e2 ce");
 		});
 	});
 });

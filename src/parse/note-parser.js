@@ -164,6 +164,33 @@ function getDuration({ unitLength, noteString, currentTuple } = {}) {
 }
 
 /**
+ * Calculate the duration of a chord. As per the ABC spec, it is the length of the
+ * first note in the brackets, multiplied by the length that follows the closing bracket:
+ * `[C2E]3` lasts for 6 units
+ *
+ * @param {object} options
+ * @param {Fraction} options.unitLength - Unit note length from L: field
+ * @param {string} options.chordString - Chord string, e.g. '[CEG]', '[C2E2]3'
+ * @param {object} options.currentTuple - Current tuplet context (if any)
+ * @returns {Fraction} - Chord duration as fraction of whole note
+ */
+function getChordDuration({ unitLength, chordString, currentTuple }) {
+	const [, inner, outer] = chordString.match(/^\[(.*?)\](.*)$/);
+	const firstNoteLength = inner.match(
+		/^[=^_]*[A-Ga-g][',]*([0-9]*\/*[0-9]*)/
+	)[1];
+	// the tuplet (if any) applies once only, so it’s handled by the first call
+	const duration = getDuration({
+		unitLength,
+		noteString: firstNoteLength,
+		currentTuple
+	});
+	return duration.multiply(
+		getDuration({ unitLength: new Fraction(1, 1), noteString: outer })
+	);
+}
+
+/**
  * Parse a chord (multiple notes in brackets)
  *
  * @param {string} chordStr - Chord string (e.g., '[CEG]', '[DF]2', '[D2F2]')
@@ -171,12 +198,14 @@ function getDuration({ unitLength, noteString, currentTuple } = {}) {
  * @returns {object|null} - { isChord: true, notes: Array<NoteObject> } or null if not a valid chord
  */
 function parseChord(chordStr, unitLength) {
-	if (!chordStr.startsWith("[") || !chordStr.endsWith("]")) {
+	// the closing bracket may be followed by a length, e.g. `[DF]2`
+	const chordContent = chordStr.match(/^\[(.*)\][0-9/]*$/)?.[1];
+	if (chordContent === undefined) {
 		return null;
 	}
 
 	// Split into individual notes
-	const noteMatches = chordStr.match(/[=^_]?[A-Ga-g][',]*/g);
+	const noteMatches = chordContent.match(/[=^_]*[A-Ga-g][',]*/g);
 	if (!noteMatches) {
 		return null;
 	}
@@ -373,12 +402,13 @@ function parseNote(noteStr, unitLength, currentTuple) {
 	// Strip extras for core parsing
 	const cleanStr = stripExtras(noteStr);
 
-	// Handle dummy note 'y' (invisible placeholder)
-	if (cleanStr.match(/^y$/)) {
-		return {
-			isDummy: true,
-			duration: new Fraction(0, 1, decorations, annotation)
-		};
+	// Handle dummy note 'y' (invisible spacer), which may be followed by a
+	// spacing width (e.g. 'y/2'); this isn’t a duration, so it counts as zero
+	if (cleanStr.match(/^y/)) {
+		const result = { isDummy: true, duration: new Fraction(0, 1) };
+		if (decorations) result.decorations = decorations;
+		if (annotation) result.annotation = annotation;
+		return result;
 	}
 
 	// rest/silence
@@ -426,9 +456,9 @@ function parseNote(noteStr, unitLength, currentTuple) {
 				}
 			}
 
-			const duration = getDuration({
+			const duration = getChordDuration({
 				unitLength,
-				noteString: cleanStr,
+				chordString: cleanStr,
 				currentTuple
 			});
 			topNote.duration = duration;

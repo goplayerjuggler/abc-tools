@@ -410,6 +410,12 @@ function getBarInfo(bars, barLines, meter, options = {}) {
 					prevAccumulated.compare(halfBarDuration) < 0 &&
 					accumulated.compare(halfBarDuration) >= 0
 				) {
+					// A bar that ends at (or before) its midpoint needs no extra bar line
+					if (
+						!bar.slice(tokenIdx + 1).some((t) => t.duration?.toNumber() > 0)
+					) {
+						break;
+					}
 					// Insert after this token
 					let insertPos = token.sourceIndex + token.sourceLength;
 					if (token.spacing && token.spacing.whitespace) {

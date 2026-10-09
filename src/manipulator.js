@@ -169,11 +169,38 @@ function getFirstBars(
 	// Estimate maxBars needed for parsing
 	const estimatedMaxBars = Math.ceil(numBarsFraction.toNumber()) * 2 + 2;
 
-	// Parse ABC
-	const parsed = parseAbc(abc, {
-		maxBars: estimatedMaxBars,
-		onlyFirstLine: true
-	});
+	// Parsing only the first line of music is cheaper, so try that first;
+	// if that line doesn’t hold enough bars, parse the whole tune.
+	const extract = (onlyFirstLine) =>
+		extractFirstBars(
+			parseAbc(abc, { maxBars: estimatedMaxBars, onlyFirstLine }),
+			numBarsFraction,
+			withAnacrucis,
+			countAnacrucisInTotal,
+			headersToStrip,
+			!onlyFirstLine
+		);
+	return extract(true) ?? extract(false);
+}
+
+/**
+ * Does the work for getFirstBars, on already-parsed ABC.
+ * @param {object} parsed - output of parseAbc
+ * @param {Fraction} numBarsFraction - number of bars wanted
+ * @param {boolean} withAnacrucis
+ * @param {boolean} countAnacrucisInTotal
+ * @param {object} headersToStrip
+ * @param {boolean} isWholeTune - false when `parsed` covers only part of the tune.
+ * @returns {string|null} - null when `parsed` is partial and doesn’t contain enough bars
+ */
+function extractFirstBars(
+	parsed,
+	numBarsFraction,
+	withAnacrucis,
+	countAnacrucisInTotal,
+	headersToStrip,
+	isWholeTune
+) {
 	const { bars, headerLines, barLines, musicText } = parsed;
 	let { meter } = parsed;
 	if (!meter) meter = [10000, 1]; //hack(?) to handle incipits in meterless music
@@ -348,6 +375,8 @@ function getFirstBars(
 
 	// Fallback: if we didn’t find an end, use the last available position
 	if (!foundEnd || endPos === startPos) {
+		// Bars were being counted, but the parsed music ran out first
+		if (!isWholeTune && stopAfterDuration === null) return null;
 		endPos = musicText.length;
 	}
 
