@@ -315,8 +315,8 @@ function getIncipit(data) {
 			numBars = 3;
 		else if (currentMeter[0] >= 16) numBars = 1;
 	}
-	abc = sanitise(abc);
-	return getFirstBars(abc, numBars, withAnacrucis, countAnacrucisInTotal, {
+	const abc2 = sanitise(abc);
+	return getFirstBars(abc2, numBars, withAnacrucis, countAnacrucisInTotal, {
 		all: true
 	});
 }

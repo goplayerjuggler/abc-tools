@@ -23,15 +23,17 @@ const DEFAULT_METER_SORT_SPECS = [
 const DEFAULT_RHYTHM_GROUPS = [
 	["jig", "slide", "single jig", "double jig"],
 	[
+		"double reel",
+		"fling",
+		"highland",
+		"highland fling",
+		"reel (single)",
 		"reel",
 		"single reel",
-		"reel (single)",
-		"double reel",
-		"three-two",
-		"slow reel"
+		"slow reel",
+		"three-two"
 	],
-	["highland", "strathspey"],
-	["hornpipe", "barndance", "fling"],
+	["hornpipe", "barndance", "german"],
 	["slip jig", "hop jig"]
 ];
 const DEFAULT_NAME_PREFIXES = [
