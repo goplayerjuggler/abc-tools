@@ -283,8 +283,8 @@ function sanitise(theTune) {
  * @returns {string} - ABC incipit
  */
 function getIncipit(data) {
+	const { abc } = typeof data === "string" ? { abc: data } : data;
 	let {
-		abc,
 		numBars //, part=null
 	} = typeof data === "string" ? { abc: data } : data;
 

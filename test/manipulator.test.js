@@ -3,7 +3,6 @@ const {
 	hasAnacrucis,
 	toggleMeter_4_4_to_4_2,
 	toggleMeter_6_8_to_12_8,
-	doubleBarLength,
 	getIncipit,
 	normaliseKey,
 	getIncipitForContourGeneration,
