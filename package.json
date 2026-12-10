@@ -1,6 +1,6 @@
 {
   "name": "@goplayerjuggler/abc-tools",
-  "version": "1.1.13",
+  "version": "1.1.14",
   "description": "contour-sort and other sorting algorithms implementation for tunes in ABC format; and other tools for parsing and manipulating such tunes",
   "main": "src/index.js",
   "scripts": {

@@ -158,11 +158,15 @@ const HTML_ENTITY_MAP = {
 
 /**
  * Strips an ABC inline % comment (a % not preceded by \) and trims trailing whitespace.
+ * Deliberate leniency beyond the spec: percent-encoding within an http(s) URL
+ * (e.g. %20) is not treated as the start of a comment.
  * @param {string} str
  * @returns {string}
  */
 function stripComment(str) {
-	return str.replace(/(?<!\\)%.*/, "").trimEnd();
+	return str
+		.replace(/(?<!\\|https?:\/\/\S*(?=%[\da-f]{2}))%.*/i, "")
+		.trimEnd();
 }
 
 /**

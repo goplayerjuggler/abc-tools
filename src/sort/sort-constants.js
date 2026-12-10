@@ -24,17 +24,15 @@ const DEFAULT_RHYTHM_GROUPS = [
 	["jig", "slide", "single jig", "double jig"],
 	[
 		"double reel",
-		"fling",
-		"highland",
-		"highland fling",
 		"reel (single)",
 		"reel",
 		"single reel",
 		"slow reel",
 		"three-two"
 	],
-	["hornpipe", "barndance", "german"],
-	["slip jig", "hop jig"]
+	["hornpipe", "barndance", "fling", "german", "highland fling", "highland"],
+	["slip jig", "hop jig"],
+	["polka", "polka piquée"]
 ];
 const DEFAULT_NAME_PREFIXES = [
 	"The ",
@@ -48,6 +46,8 @@ const DEFAULT_CONTOUR_OPTIONS = {
 	swingTransformRhythms: [
 		"barndance",
 		"fling",
+		"german",
+		"highland fling",
 		"highland",
 		"hornpipe",
 		"mazurka"

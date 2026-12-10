@@ -132,9 +132,20 @@ function annotateTunes(tunes, levels) {
 			case "rhythm": {
 				const groups =
 					level.rhythmGroups ?? sortConstants.DEFAULT_RHYTHM_GROUPS;
+				// Zero-padded so that group 10 doesn't sort before group 2. Rhythms
+				// outside the groups follow them, alphabetically. A tune with no
+				// rhythm gets null, which the comparator puts last.
+				const pad = (n) => String(n).padStart(2, "0");
 				const map = {};
-				groups.forEach((g, i) => g.forEach((r) => (map[r] = `${i}_${g[0]}`)));
-				tunes.forEach((t) => (t._sortRhythm = map[t.rhythm] ?? t.rhythm ?? ""));
+				groups.forEach((g, i) =>
+					g.forEach((r) => (map[r] = `${pad(i)}_${g[0]}`))
+				);
+				tunes.forEach(
+					(t) =>
+						(t._sortRhythm = t.rhythm
+							? (map[t.rhythm] ?? `${pad(groups.length)}_${t.rhythm}`)
+							: null)
+				);
 				break;
 			}
 
@@ -190,10 +201,14 @@ function makeLevelComparator(level, options) {
 			: null;
 	switch (level.type) {
 		case "rhythm":
-			return (a, b) =>
-				a._sortRhythm === b._sortRhythm
-					? 0
-					: dir * (a._sortRhythm < b._sortRhythm ? -1 : 1);
+			return (a, b) => {
+				const [ra, rb] = [a._sortRhythm, b._sortRhythm];
+				if (ra === rb) return 0;
+				// tunes with no rhythm come last, whichever the direction
+				if (ra === null) return 1;
+				if (rb === null) return -1;
+				return dir * (ra < rb ? -1 : 1);
+			};
 		case "meter":
 			return (a, b) =>
 				a._sortMeterGroup === b._sortMeterGroup

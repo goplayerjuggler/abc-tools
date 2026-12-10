@@ -5,6 +5,10 @@ const {
 const { getHeaderValues } = require("../../src/parse//header-parser");
 
 describe("stripComment", () => {
+	it("keeps percent-encoding in URLs", () =>
+		expect(stripComment("https://a.fr/x%20%C3%A9.png %comment")).toBe(
+			"https://a.fr/x%20%C3%A9.png"
+		));
 	it("strips % comment and trailing whitespace", () =>
 		expect(stripComment("My Tune  %a comment")).toBe("My Tune"));
 	it("preserves \\% as a literal percent sign", () =>
